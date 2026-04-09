@@ -1,0 +1,145 @@
+{% extends 'base.html' %}
+{% block title %}Admin Dashboard{% endblock %}
+{% block content %}
+<div class="d-flex">
+    <!-- Sidebar -->
+    <div class="sidebar" style="width:220px;flex-shrink:0;">
+        <div class="sidebar-section">Navigation</div>
+        <a href="{{ url_for('admin_dashboard') }}" class="sidebar-link active">
+            <i class="fas fa-th-large"></i> Dashboard
+        </a>
+        <a href="{{ url_for('admin_companies') }}" class="sidebar-link">
+            <i class="fas fa-building"></i> Companies
+        </a>
+        <a href="{{ url_for('admin_students') }}" class="sidebar-link">
+            <i class="fas fa-user-graduate"></i> Students
+        </a>
+        <a href="{{ url_for('admin_drives') }}" class="sidebar-link">
+            <i class="fas fa-briefcase"></i> Drives
+        </a>
+        <div class="sidebar-section mt-3">Account</div>
+        <a href="{{ url_for('logout') }}" class="sidebar-link">
+            <i class="fas fa-sign-out-alt"></i> Logout
+        </a>
+    </div>
+
+    <!-- Main -->
+    <div class="flex-grow-1 content-area">
+        <div class="page-header">
+            <div class="d-flex justify-content-between align-items-center">
+                <div>
+                    <h1>Dashboard</h1>
+                    <span style="color:var(--muted);font-size:0.85rem;">Overview of placement activities</span>
+                </div>
+                {% if stats.pending_companies > 0 or stats.pending_drives > 0 %}
+                <div style="background:rgba(243,156,18,0.1);border:1px solid rgba(243,156,18,0.2);border-radius:10px;padding:0.6rem 1rem;font-size:0.82rem;color:#F39C12;">
+                    <i class="fas fa-bell me-1"></i>
+                    {{ stats.pending_companies }} company · {{ stats.pending_drives }} drive pending
+                </div>
+                {% endif %}
+            </div>
+        </div>
+
+        <!-- Stats -->
+        <div class="row g-3 mb-4">
+            <div class="col-md-3 col-6">
+                <div class="stat-card">
+                    <div class="stat-num">{{ stats.total_students }}</div>
+                    <div class="stat-label">Total Students</div>
+                    <i class="fas fa-user-graduate stat-icon"></i>
+                </div>
+            </div>
+            <div class="col-md-3 col-6">
+                <div class="stat-card">
+                    <div class="stat-num">{{ stats.total_companies }}</div>
+                    <div class="stat-label">Active Companies</div>
+                    <i class="fas fa-building stat-icon"></i>
+                </div>
+            </div>
+            <div class="col-md-3 col-6">
+                <div class="stat-card">
+                    <div class="stat-num">{{ stats.total_drives }}</div>
+                    <div class="stat-label">Active Drives</div>
+                    <i class="fas fa-briefcase stat-icon"></i>
+                </div>
+            </div>
+            <div class="col-md-3 col-6">
+                <div class="stat-card">
+                    <div class="stat-num">{{ stats.total_applications }}</div>
+                    <div class="stat-label">Applications</div>
+                    <i class="fas fa-file-alt stat-icon"></i>
+                </div>
+            </div>
+        </div>
+
+        <!-- Pending quick actions -->
+        <div class="row g-3 mb-4">
+            <div class="col-md-6">
+                <div class="card h-100">
+                    <div class="card-header py-3 d-flex justify-content-between align-items-center">
+                        <span><i class="fas fa-building me-2 text-accent"></i>Pending Companies</span>
+                        <a href="{{ url_for('admin_companies') }}" class="btn btn-sm btn-outline-accent">View all</a>
+                    </div>
+                    <div class="card-body p-0">
+                        {% if stats.pending_companies == 0 %}
+                        <div class="text-center py-4" style="color:var(--muted);font-size:0.85rem;">All clear!</div>
+                        {% else %}
+                        <div class="p-3 d-flex align-items-center justify-content-between">
+                            <span style="color:var(--muted)">{{ stats.pending_companies }} company awaiting approval</span>
+                            <a href="{{ url_for('admin_companies') }}?filter=pending" class="btn btn-sm btn-accent">Review</a>
+                        </div>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-6">
+                <div class="card h-100">
+                    <div class="card-header py-3 d-flex justify-content-between align-items-center">
+                        <span><i class="fas fa-briefcase me-2 text-accent"></i>Pending Drives</span>
+                        <a href="{{ url_for('admin_drives') }}" class="btn btn-sm btn-outline-accent">View all</a>
+                    </div>
+                    <div class="card-body p-0">
+                        {% if stats.pending_drives == 0 %}
+                        <div class="text-center py-4" style="color:var(--muted);font-size:0.85rem;">All clear!</div>
+                        {% else %}
+                        <div class="p-3 d-flex align-items-center justify-content-between">
+                            <span style="color:var(--muted)">{{ stats.pending_drives }} drives awaiting approval</span>
+                            <a href="{{ url_for('admin_drives') }}" class="btn btn-sm btn-accent">Review</a>
+                        </div>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Recent applications -->
+        <div class="card">
+            <div class="card-header py-3">
+                <i class="fas fa-history me-2 text-accent"></i>Recent Applications
+            </div>
+            <div class="card-body p-0">
+                <div class="table-responsive">
+                    <table class="table mb-0">
+                        <thead><tr>
+                            <th>Student</th><th>Drive</th><th>Company</th><th>Status</th><th>Date</th>
+                        </tr></thead>
+                        <tbody>
+                        {% for app in recent_apps %}
+                        <tr>
+                            <td>{{ app.full_name }}</td>
+                            <td>{{ app.job_title }}</td>
+                            <td>{{ app.company_name }}</td>
+                            <td><span class="badge-status status-{{ app.status | lower }}">{{ app.status }}</span></td>
+                            <td style="color:var(--muted);font-size:0.8rem;">{{ app.applied_at[:10] }}</td>
+                        </tr>
+                        {% else %}
+                        <tr><td colspan="5" class="text-center py-4" style="color:var(--muted)">No applications yet.</td></tr>
+                        {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,73 @@
+{% extends 'base.html' %}
+{% block title %}My Profile{% endblock %}
+{% block content %}
+<div class="d-flex">
+    <div class="sidebar" style="width:220px;flex-shrink:0;">
+        <div class="sidebar-section">Navigation</div>
+        <a href="{{ url_for('student_dashboard') }}" class="sidebar-link"><i class="fas fa-th-large"></i> Dashboard</a>
+        <a href="{{ url_for('student_profile') }}" class="sidebar-link active"><i class="fas fa-user"></i> My Profile</a>
+        <div class="sidebar-section mt-3">Account</div>
+        <a href="{{ url_for('logout') }}" class="sidebar-link"><i class="fas fa-sign-out-alt"></i> Logout</a>
+    </div>
+    <div class="flex-grow-1 content-area">
+        <div class="page-header"><h1>My Profile</h1></div>
+        <div class="card" style="max-width:620px;">
+            <div class="card-body p-4">
+                <form method="POST" enctype="multipart/form-data">
+                    <div class="row g-3">
+                        <div class="col-md-6">
+                            <label class="form-label">Full Name *</label>
+                            <input type="text" name="full_name" class="form-control" value="{{ student.full_name }}" required>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label">Username</label>
+                            <input type="text" class="form-control" value="{{ student.username }}" disabled style="opacity:0.6;">
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label">Email *</label>
+                            <input type="email" name="email" class="form-control" value="{{ student.email }}" required>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label">Phone</label>
+                            <input type="text" name="phone" class="form-control" value="{{ student.phone or '' }}">
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label">Course</label>
+                            <input type="text" name="course" class="form-control" value="{{ student.course or '' }}">
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label">Branch</label>
+                            <input type="text" name="branch" class="form-control" value="{{ student.branch or '' }}">
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label">CGPA</label>
+                            <input type="number" name="cgpa" class="form-control" step="0.01" min="0" max="10" value="{{ student.cgpa or '' }}">
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label">Graduation Year</label>
+                            <input type="number" name="graduation_year" class="form-control" value="{{ student.graduation_year or '' }}">
+                        </div>
+                        <div class="col-12">
+                            <label class="form-label">Resume (PDF/DOC)</label>
+                            <input type="file" name="resume" class="form-control" accept=".pdf,.doc,.docx">
+                            {% if student.resume_filename %}
+                            <div class="mt-2" style="font-size:0.82rem;color:var(--muted);">
+                                Current:
+                                <a href="{{ url_for('uploaded_file', filename=student.resume_filename) }}" target="_blank" style="color:var(--accent);">
+                                    <i class="fas fa-file-pdf me-1"></i>View Resume
+                                </a>
+                            </div>
+                            {% endif %}
+                        </div>
+                        <div class="col-12 mt-1">
+                            <button type="submit" class="btn btn-accent px-4 py-2">
+                                <i class="fas fa-save me-2"></i>Save Profile
+                            </button>
+                        </div>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

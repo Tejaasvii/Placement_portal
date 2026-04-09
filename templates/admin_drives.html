@@ -1,0 +1,70 @@
+{% extends 'base.html' %}
+{% block title %}Manage Drives{% endblock %}
+{% block content %}
+<div class="d-flex">
+    <div class="sidebar" style="width:220px;flex-shrink:0;">
+        <div class="sidebar-section">Navigation</div>
+        <a href="{{ url_for('admin_dashboard') }}" class="sidebar-link"><i class="fas fa-th-large"></i> Dashboard</a>
+        <a href="{{ url_for('admin_companies') }}" class="sidebar-link"><i class="fas fa-building"></i> Companies</a>
+        <a href="{{ url_for('admin_students') }}" class="sidebar-link"><i class="fas fa-user-graduate"></i> Students</a>
+        <a href="{{ url_for('admin_drives') }}" class="sidebar-link active"><i class="fas fa-briefcase"></i> Drives</a>
+        <div class="sidebar-section mt-3">Account</div>
+        <a href="{{ url_for('logout') }}" class="sidebar-link"><i class="fas fa-sign-out-alt"></i> Logout</a>
+    </div>
+    <div class="flex-grow-1 content-area">
+        <div class="page-header">
+            <h1>Placement Drives</h1>
+            <span style="color:var(--muted);font-size:0.85rem;">Review and approve placement drives</span>
+        </div>
+
+        <div class="card">
+            <div class="card-body p-0">
+                <div class="table-responsive">
+                    <table class="table mb-0">
+                        <thead><tr>
+                            <th>Job Title</th><th>Company</th><th>Package</th><th>Deadline</th>
+                            <th>Applicants</th><th>Status</th><th>Actions</th>
+                        </tr></thead>
+                        <tbody>
+                        {% for d in drives %}
+                        <tr>
+                            <td>
+                                <div style="font-weight:500;">{{ d.job_title }}</div>
+                                {% if d.location %}<div style="font-size:0.75rem;color:var(--muted);">{{ d.location }}</div>{% endif %}
+                            </td>
+                            <td>{{ d.company_name }}</td>
+                            <td>{{ d.package or '—' }}</td>
+                            <td style="font-size:0.82rem;">{{ d.application_deadline or '—' }}</td>
+                            <td>
+                                <a href="{{ url_for('admin_drive_applications', did=d.id) }}"
+                                   style="color:var(--accent);text-decoration:none;font-weight:600;">
+                                    {{ d.app_count }} <i class="fas fa-external-link-alt ms-1" style="font-size:0.7rem;"></i>
+                                </a>
+                            </td>
+                            <td><span class="badge-status status-{{ d.status | lower }}">{{ d.status }}</span></td>
+                            <td>
+                                <div class="d-flex gap-1">
+                                {% if d.status == 'Pending' %}
+                                    <form method="POST" action="{{ url_for('admin_drive_action', did=d.id) }}">
+                                        <input type="hidden" name="action" value="approve">
+                                        <button class="btn btn-sm" style="background:rgba(46,204,113,0.15);color:#2ECC71;border:none;font-size:0.75rem;">Approve</button>
+                                    </form>
+                                    <form method="POST" action="{{ url_for('admin_drive_action', did=d.id) }}">
+                                        <input type="hidden" name="action" value="reject">
+                                        <button class="btn btn-sm" style="background:rgba(231,76,60,0.15);color:#E74C3C;border:none;font-size:0.75rem;">Reject</button>
+                                    </form>
+                                {% endif %}
+                                </div>
+                            </td>
+                        </tr>
+                        {% else %}
+                        <tr><td colspan="7" class="text-center py-4" style="color:var(--muted)">No drives found.</td></tr>
+                        {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
